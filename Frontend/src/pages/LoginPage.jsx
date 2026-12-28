@@ -5,13 +5,6 @@ import { AuthLayout } from '../layouts/AuthLayout';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
-const DEMO_ACCOUNTS = [
-  { role: 'Admin', email: 'admin@a11ytracker.demo', password: 'Password@123' },
-  { role: 'Project Owner', email: 'owner@a11ytracker.demo', password: 'Password@123' },
-  { role: 'Developer', email: 'dev@a11ytracker.demo', password: 'Password@123' },
-  { role: 'Auditor', email: 'auditor@a11ytracker.demo', password: 'Password@123' },
-];
-
 export function LoginPage() {
   const { login } = useAuth();
   const { showToast } = useToast();
@@ -52,18 +45,11 @@ export function LoginPage() {
     navigate('/dashboard');
   };
 
-  const handleDemoFill = (account) => {
-    setEmail(account.email);
-    setPassword(account.password);
-    setErrors({});
-    setFormError('');
-  };
-
   return (
     <AuthLayout>
       <div className="auth-card">
         <h2>Sign in to your workspace</h2>
-        <p className="subtitle">Use your LocalStorage demo account to continue.</p>
+        <p className="subtitle">Sign in with your registered email and password.</p>
 
         {formError && (
           <div className="alert alert-error" role="alert">
@@ -142,23 +128,6 @@ export function LoginPage() {
             Create one
           </Link>
         </p>
-
-        <div className="demo-accounts">
-          <div className="demo-accounts-title">Quick Fill Demo Accounts (Password@123)</div>
-          <div className="demo-account-grid">
-            {DEMO_ACCOUNTS.map((acc) => (
-              <button
-                key={acc.email}
-                type="button"
-                className="demo-account-btn"
-                onClick={() => handleDemoFill(acc)}
-              >
-                <strong>{acc.role}</strong>
-                <span>{acc.email}</span>
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
     </AuthLayout>
   );

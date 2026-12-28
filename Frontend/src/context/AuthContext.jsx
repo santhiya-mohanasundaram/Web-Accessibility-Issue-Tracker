@@ -21,7 +21,7 @@ export function AuthProvider({ children }) {
         (u) => u.email.toLowerCase() === normalized && u.password === password
       );
       if (!matched) {
-        return { success: false, error: 'Invalid email or password. Try a demo account below.' };
+        return { success: false, error: 'Invalid email or password. Please check your credentials and try again.' };
       }
       const nextSession = { userId: matched.id, loggedInAt: new Date().toISOString() };
       storageService.saveSession(nextSession);
