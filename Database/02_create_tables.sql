@@ -1,0 +1,144 @@
+USE web_accessibility_tracker;
+
+CREATE TABLE IF NOT EXISTS roles (
+    role_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(30) NOT NULL,
+    CONSTRAINT uk_roles_name UNIQUE (name)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS users (
+    user_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(120) NOT NULL,
+    email VARCHAR(180) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    reset_token VARCHAR(255) NULL,
+    reset_token_expiry DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT uk_users_email UNIQUE (email)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS user_roles (
+    user_id BIGINT NOT NULL,
+    role_id BIGINT NOT NULL,
+    PRIMARY KEY (user_id, role_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS web_projects (
+    project_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    project_name VARCHAR(150) NOT NULL,
+    description TEXT NULL,
+    owner_id BIGINT NOT NULL,
+    status VARCHAR(30) NOT NULL DEFAULT 'ACTIVE',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS websites (
+    website_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    project_id BIGINT NOT NULL,
+    website_name VARCHAR(150) NOT NULL,
+    website_url VARCHAR(500) NOT NULL,
+    environment VARCHAR(30) NOT NULL,
+    category VARCHAR(100) NULL,
+    description TEXT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT uk_websites_project_url UNIQUE (project_id, website_url)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS audit_sessions (
+    session_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    website_id BIGINT NOT NULL,
+    auditor_id BIGINT NOT NULL,
+    audit_date DATE NOT NULL,
+    status VARCHAR(30) NOT NULL DEFAULT 'PLANNED',
+    description TEXT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS accessibility_rules (
+    rule_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    rule_code VARCHAR(50) NOT NULL,
+    rule_name VARCHAR(150) NOT NULL,
+    category VARCHAR(100) NOT NULL,
+    description TEXT NULL,
+    wcag_reference VARCHAR(50) NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uk_accessibility_rules_code UNIQUE (rule_code)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS checklist_results (
+    result_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    session_id BIGINT NOT NULL,
+    rule_id BIGINT NOT NULL,
+    status VARCHAR(30) NOT NULL,
+    notes TEXT NULL,
+    checked_by BIGINT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT uk_checklist_session_rule UNIQUE (session_id, rule_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS audit_issues (
+    issue_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    session_id BIGINT NOT NULL,
+    rule_id BIGINT NULL,
+    issue_title VARCHAR(200) NOT NULL,
+    description TEXT NOT NULL,
+    affected_page_url VARCHAR(500) NOT NULL,
+    suggested_solution TEXT NULL,
+    severity VARCHAR(20) NOT NULL,
+    status VARCHAR(30) NOT NULL DEFAULT 'OPEN',
+    created_by BIGINT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS issue_assignments (
+    assignment_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    issue_id BIGINT NOT NULL,
+    assigned_to BIGINT NOT NULL,
+    assigned_by BIGINT NOT NULL,
+    assigned_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    due_date DATE NULL,
+    status VARCHAR(30) NOT NULL DEFAULT 'ASSIGNED'
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS issue_comments (
+    comment_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    issue_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    comment TEXT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS fix_verifications (
+    verification_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    issue_id BIGINT NOT NULL,
+    verified_by BIGINT NOT NULL,
+    verification_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    result VARCHAR(30) NOT NULL DEFAULT 'PENDING',
+    comments TEXT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS notifications (
+    notification_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    title VARCHAR(150) NOT NULL,
+    message TEXT NOT NULL,
+    is_read BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS activity_logs (
+    log_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NULL,
+    action VARCHAR(100) NOT NULL,
+    entity_type VARCHAR(60) NOT NULL,
+    entity_id BIGINT NULL,
+    details TEXT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
